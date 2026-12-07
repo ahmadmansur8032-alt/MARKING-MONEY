@@ -1,0 +1,11 @@
+{
+  "expo": {
+    "name": "Marking Money",
+    "slug": "marking-money",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "splash": { "backgroundColor": "#FFFFFF" },
+    "android": { "package": "com.markingmoney.app" }
+  }
+}
