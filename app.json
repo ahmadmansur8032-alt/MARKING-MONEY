@@ -5,7 +5,14 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
-    "splash": { "backgroundColor": "#FFFFFF" },
-    "android": { "package": "com.markingmoney.app" }
+    "splash": {
+      "backgroundColor": "#FFFFFF"
+    },
+    "android": {
+      "package": "com.markingmoney.app"
+    },
+    "plugins": [
+      "expo-asset"
+    ]
   }
 }
