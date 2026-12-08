@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import * as LocalAuthentication from 'expo-local-authentication';
 import {
   SafeAreaView, View, Text, TextInput, TouchableOpacity,
   ScrollView, StyleSheet, Alert
@@ -48,6 +49,31 @@ export default function App() {
     }
     setSignedIn(true);
     setPage('home');
+  };
+
+  const loginWithFingerprint = async () => {
+    try {
+      const available = await LocalAuthentication.hasHardwareAsync();
+      const enrolled = await LocalAuthentication.isEnrolledAsync();
+
+      if (!available || !enrolled) {
+        return Alert.alert('Fingerprint unavailable',
+          'Set up fingerprint in phone settings, or use your username and password.');
+      }
+
+      const result = await LocalAuthentication.authenticateAsync({
+        promptMessage: 'Unlock MARKING MONEY',
+        cancelLabel: 'Cancel',
+        disableDeviceFallback: true
+      });
+
+      if (result.success) {
+        setSignedIn(true);
+        setPage('home');
+      }
+    } catch (error) {
+      Alert.alert('Fingerprint error', 'Please use your username and password.');
+    }
   };
 
   const postJob = () => {
@@ -139,6 +165,9 @@ export default function App() {
           />
           <TouchableOpacity style={s.primary} onPress={login}>
             <Text style={s.primaryText}>Login / Sign up</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={s.primary} onPress={loginWithFingerprint}>
+            <Text style={s.primaryText}>🔐 Login with Fingerprint</Text>
           </TouchableOpacity>
           <Text style={s.small}>Demo login only. Secure online accounts will need a backend.</Text>
         </View>
