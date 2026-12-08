@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import * as LocalAuthentication from 'expo-local-authentication';
 import {
-  SafeAreaView, View, Text, TextInput, TouchableOpacity,
+  SafeAreaView, View, Text, TextInput, TouchableOpacity, Image,
   ScrollView, StyleSheet, Alert
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
@@ -34,6 +34,7 @@ export default function App() {
   const [signedIn, setSignedIn] = useState(false);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [jobs, setJobs] = useState(jobsSeed);
   const [title, setTitle] = useState('');
   const [company, setCompany] = useState('');
@@ -49,6 +50,18 @@ export default function App() {
     }
     setSignedIn(true);
     setPage('home');
+  };
+
+  const createAccount = () => {
+    if (!username.trim() || !password.trim()) {
+      return Alert.alert('Missing details', 'Enter your username/email and password.');
+    }
+    if (password.length < 6) {
+      return Alert.alert('Password too short', 'Use at least 6 characters.');
+    }
+    setSignedIn(true);
+    setPage('home');
+    Alert.alert('Account created', 'Welcome to MARKING MONEY!');
   };
 
   const loginWithFingerprint = async () => {
@@ -139,7 +152,9 @@ export default function App() {
       <SafeAreaView style={s.container}>
         <StatusBar style="light" />
         <View style={s.loginTop}>
-          <View style={s.bigLogo}><Text style={s.bigM}>M</Text><Text style={s.bigCoin}>💰</Text></View>
+          <View style={s.bigLogo}>
+  <Image source={require('./assets/icon.png')} style={{ width: 100, height: 100, borderRadius: 24 }} resizeMode="contain" />
+</View>
           <Text style={s.loginBrand}>MARKING MONEY</Text>
           <Text style={s.loginTag}>Earn • Connect • Grow</Text>
           <Text style={s.loginDescription}>Your Global Jobs & Services Marketplace</Text>
@@ -155,21 +170,35 @@ export default function App() {
             onChangeText={setUsername}
             autoCapitalize="none"
           />
-          <TextInput
-            style={s.input}
-            placeholder="Password"
-            placeholderTextColor="#89948D"
-            value={password}
-            onChangeText={setPassword}
-            secureTextEntry
-          />
+          <View style={{ flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: '#DCE5DE', borderRadius: 12, backgroundColor: WHITE, marginVertical: 7 }}>
+            <TextInput
+              style={[s.input, { flex: 1, borderWidth: 0, marginVertical: 0 }]}
+              placeholder="Password"
+              placeholderTextColor="#89948D"
+              value={password}
+              onChangeText={setPassword}
+              secureTextEntry={!showPassword}
+            />
+            <TouchableOpacity onPress={() => setShowPassword(!showPassword)} style={{ padding: 14 }}>
+              <Text style={{ color: GREEN, fontWeight: '700' }}>{showPassword ? 'Hide' : 'Show'}</Text>
+            </TouchableOpacity>
+          </View>
           <TouchableOpacity style={s.primary} onPress={login}>
             <Text style={s.primaryText}>Login / Sign up</Text>
           </TouchableOpacity>
           <TouchableOpacity style={s.primary} onPress={loginWithFingerprint}>
             <Text style={s.primaryText}>🔐 Login with Fingerprint</Text>
           </TouchableOpacity>
+          <TouchableOpacity
+            onPress={createAccount}
+            style={{ alignItems: 'center', padding: 14, marginTop: 8, borderWidth: 1, borderColor: GREEN, borderRadius: 12 }}
+          >
+            <Text style={{ color: GREEN, fontWeight: '900' }}>Create Account</Text>
+          </TouchableOpacity>
           <Text style={s.small}>Demo login only. Secure online accounts will need a backend.</Text>
+          <Text style={{ textAlign: 'center', color: DARK, fontWeight: '900', marginTop: 18, fontSize: 13 }}>
+            A&Z SERVICES AFRICAN
+          </Text>
         </View>
       </SafeAreaView>
     );
@@ -339,14 +368,14 @@ const s = StyleSheet.create({
   tag: { color: '#E9D47A', fontSize: 11, marginTop: 3 },
   bell: { fontSize: 23, padding: 5 },
   flag: { height: 5, width: 65, flexDirection: 'row', overflow: 'hidden', borderRadius: 5, marginTop: 10 },
-  loginTop: { backgroundColor: DARK, alignItems: 'center', paddingTop: 55, paddingBottom: 38, borderBottomLeftRadius: 30, borderBottomRightRadius: 30 },
+  loginTop: { backgroundColor: WHITE, alignItems: 'center', paddingTop: 30, paddingBottom: 18 },
   bigLogo: { width: 112, height: 112, borderRadius: 30, backgroundColor: WHITE, alignItems: 'center', justifyContent: 'center' },
   bigM: { color: GREEN, fontSize: 76, fontWeight: '900' },
   bigCoin: { position: 'absolute', right: -9, bottom: -5, fontSize: 35 },
-  loginBrand: { color: WHITE, fontSize: 27, fontWeight: '900', marginTop: 20 },
-  loginTag: { color: GOLD, fontSize: 15, marginTop: 6, fontWeight: '700' },
-  loginDescription: { color: WHITE, marginTop: 18, fontSize: 14 },
-  auth: { padding: 22, marginTop: 18 },
+  loginBrand: { color: DARK, fontSize: 25, fontWeight: '900', marginTop: 12 },
+  loginTag: { color: GREEN, fontSize: 14, marginTop: 5, fontWeight: '700' },
+  loginDescription: { color: '#68756C', marginTop: 10, fontSize: 13 },
+  auth: { paddingHorizontal: 22, paddingTop: 12, paddingBottom: 24, marginTop: 0 },
   content: { padding: 16, paddingBottom: 30 },
   heading: { fontSize: 24, fontWeight: '900', color: DARK, marginBottom: 7 },
   muted: { color: '#68756C', lineHeight: 20, marginBottom: 12 },
