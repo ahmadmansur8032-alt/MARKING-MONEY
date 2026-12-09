@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { BannerAd, BannerAdSize, TestIds } from 'react-native-google-mobile-ads';
 import * as LocalAuthentication from 'expo-local-authentication';
 import {
   SafeAreaView, View, Text, TextInput, TouchableOpacity, Image,
@@ -6,28 +7,15 @@ import {
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 
-const GREEN = '#008751';
-const DARK = '#064D2B';
-const GOLD = '#F4C542';
-const WHITE = '#FFFFFF';
+import { GREEN, DARK, GOLD, WHITE } from './src/constants/colors';
+import { jobsSeed } from './src/data/jobs';
+import { features } from './src/data/features';
+import appStyles from './src/styles/appStyles';
+import Job from './src/components/Job';
+import Header from './src/components/Header';
+import Navigation from './src/components/Navigation';
 
-const jobsSeed = [
-  { id: '1', title: 'Remote Customer Support', company: 'Global Connect Ltd', location: 'Remote / Worldwide', pay: '$500 monthly', type: 'Full-time' },
-  { id: '2', title: 'Graphic Designer', company: 'Bright Media', location: 'Remote', pay: '$80 per project', type: 'Contract' },
-  { id: '3', title: 'Delivery Assistant', company: 'City Logistics', location: 'Lagos, Nigeria', pay: '₦5,000 daily', type: 'Part-time' }
-];
-
-const features = [
-  { icon: '💼', title: 'Jobs &', sub: 'Opportunities', page: 'jobs', color: '#EAF2FF' },
-  { icon: '🔎', title: 'Services', sub: 'Finder', page: 'explore', color: '#E8F6EE' },
-  { icon: '🛒', title: 'A&Z', sub: 'Market', page: 'explore', color: '#FFF3E5' },
-  { icon: '🤖', title: 'AI', sub: 'Assistant', page: 'explore', color: '#F3EAFE' },
-  { icon: '🎓', title: 'Learning', sub: 'Center', page: 'explore', color: '#EAF2FF' },
-  { icon: '🏥', title: 'Hospitals &', sub: 'Health Help', page: 'explore', color: '#FDEAF2' },
-  { icon: '🏠', title: 'Housing &', sub: 'Rentals', page: 'explore', color: '#FFF3E5' },
-  { icon: '🚚', title: 'Transport &', sub: 'Delivery', page: 'explore', color: '#E8F6FE' },
-  { icon: '🚨', title: 'Emergency', sub: 'Support', page: 'explore', color: '#FDECEC' }
-];
+const s = appStyles;
 
 export default function App() {
   const [page, setPage] = useState('home');
@@ -109,44 +97,6 @@ export default function App() {
     setMessage('');
   };
 
-  const Header = () => (
-    <View style={s.header}>
-      <View style={s.brandRow}>
-        <View style={s.logo}>
-          <Text style={s.logoM}>M</Text>
-          <Text style={s.logoCoin}>🪙</Text>
-        </View>
-        <View style={{ flex: 1 }}>
-          <Text style={s.brand}>MARKING <Text style={{ color: GOLD }}>MONEY</Text></Text>
-          <Text style={s.tag}>Earn • Connect • Grow</Text>
-        </View>
-        <Text style={s.bell}>🔔</Text>
-      </View>
-      <View style={s.flag}>
-        <View style={{ flex: 1, backgroundColor: GREEN }} />
-        <View style={{ flex: 1, backgroundColor: WHITE }} />
-        <View style={{ flex: 1, backgroundColor: GREEN }} />
-      </View>
-    </View>
-  );
-
-  const Nav = () => (
-    <View style={s.nav}>
-      {[
-        ['home', '🏠', 'Home'],
-        ['explore', '🔍', 'Explore'],
-        ['wallet', '👛', 'Wallet'],
-        ['chat', '💬', 'Chat'],
-        ['profile', '👤', 'Profile']
-      ].map(([p, icon, label]) => (
-        <TouchableOpacity key={p} onPress={() => go(p)} style={s.navItem}>
-          <Text style={{ fontSize: 19 }}>{icon}</Text>
-          <Text style={[s.navText, page === p && s.navActive]}>{label}</Text>
-        </TouchableOpacity>
-      ))}
-    </View>
-  );
-
   if (!signedIn) {
     return (
       <SafeAreaView style={s.container}>
@@ -207,7 +157,7 @@ export default function App() {
   return (
     <SafeAreaView style={s.container}>
       <StatusBar style="light" />
-      <Header />
+      <Header styles={s} />
 
       <ScrollView contentContainerStyle={s.content}>
 
@@ -255,6 +205,13 @@ export default function App() {
             <Text style={s.bannerSub}>Post a job or promote your service today.</Text>
             <Text style={s.bannerAction}>Post a listing  →</Text>
           </TouchableOpacity>
+
+          <View style={{ alignItems: 'center', marginVertical: 16 }}>
+            <BannerAd
+              unitId={TestIds.BANNER}
+              size={BannerAdSize.BANNER}
+            />
+          </View>
 
           <Text style={s.section}>Latest Opportunities</Text>
           {jobs.slice(0, 3).map(j => (
@@ -340,85 +297,9 @@ export default function App() {
         </>}
 
       </ScrollView>
-      <Nav />
+      <Navigation page={page} go={go} styles={s} />
     </SafeAreaView>
   );
 }
 
-function Job({ job, onPress }) {
-  return (
-    <TouchableOpacity style={s.job} onPress={onPress}>
-      <Text style={s.jobTitle}>{job.title}</Text>
-      <Text style={s.company}>{job.company}</Text>
-      <Text style={s.muted}>{job.location} • {job.type}</Text>
-      <Text style={s.pay}>{job.pay}</Text>
-      <Text style={s.apply}>View Details / Apply  →</Text>
-    </TouchableOpacity>
-  );
-}
 
-const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F5F8F5' },
-  header: { backgroundColor: DARK, paddingHorizontal: 18, paddingTop: 12, paddingBottom: 12 },
-  brandRow: { flexDirection: 'row', alignItems: 'center' },
-  logo: { width: 48, height: 48, borderRadius: 15, backgroundColor: WHITE, alignItems: 'center', justifyContent: 'center', marginRight: 10 },
-  logoM: { fontSize: 30, fontWeight: '900', color: GREEN },
-  logoCoin: { position: 'absolute', right: -5, bottom: -4, fontSize: 18 },
-  brand: { color: WHITE, fontSize: 19, fontWeight: '900', letterSpacing: 0.5 },
-  tag: { color: '#E9D47A', fontSize: 11, marginTop: 3 },
-  bell: { fontSize: 23, padding: 5 },
-  flag: { height: 5, width: 65, flexDirection: 'row', overflow: 'hidden', borderRadius: 5, marginTop: 10 },
-  loginTop: { backgroundColor: WHITE, alignItems: 'center', paddingTop: 30, paddingBottom: 18 },
-  bigLogo: { width: 112, height: 112, borderRadius: 30, backgroundColor: WHITE, alignItems: 'center', justifyContent: 'center' },
-  bigM: { color: GREEN, fontSize: 76, fontWeight: '900' },
-  bigCoin: { position: 'absolute', right: -9, bottom: -5, fontSize: 35 },
-  loginBrand: { color: DARK, fontSize: 25, fontWeight: '900', marginTop: 12 },
-  loginTag: { color: GREEN, fontSize: 14, marginTop: 5, fontWeight: '700' },
-  loginDescription: { color: '#68756C', marginTop: 10, fontSize: 13 },
-  auth: { paddingHorizontal: 22, paddingTop: 12, paddingBottom: 24, marginTop: 0 },
-  content: { padding: 16, paddingBottom: 30 },
-  heading: { fontSize: 24, fontWeight: '900', color: DARK, marginBottom: 7 },
-  muted: { color: '#68756C', lineHeight: 20, marginBottom: 12 },
-  search: { backgroundColor: WHITE, borderRadius: 25, paddingHorizontal: 17, paddingVertical: 14, borderWidth: 1, borderColor: '#DCE8DE', fontSize: 14, marginBottom: 15 },
-  hero: { backgroundColor: DARK, borderRadius: 20, padding: 18, flexDirection: 'row', alignItems: 'center', marginBottom: 20 },
-  heroTitle: { color: WHITE, fontSize: 22, fontWeight: '900', lineHeight: 28 },
-  heroSub: { color: '#E9EBDD', fontSize: 12, marginTop: 7, marginBottom: 13 },
-  heroEmoji: { fontSize: 48, marginLeft: 5 },
-  goldButton: { backgroundColor: GOLD, paddingVertical: 10, paddingHorizontal: 15, borderRadius: 22, alignSelf: 'flex-start' },
-  goldButtonText: { color: '#18251B', fontWeight: '900' },
-  sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  section: { fontSize: 19, fontWeight: '900', color: DARK, marginTop: 12, marginBottom: 10 },
-  seeAll: { color: GREEN, fontWeight: '800' },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
-  feature: { width: '31.5%', minHeight: 112, borderRadius: 15, marginBottom: 10, alignItems: 'center', justifyContent: 'center', padding: 7, borderWidth: 1, borderColor: '#E5EAE6' },
-  featureIcon: { fontSize: 28, marginBottom: 6 },
-  featureTitle: { fontSize: 12, fontWeight: '900', color: '#18251B', textAlign: 'center' },
-  featureSub: { fontSize: 11, fontWeight: '700', color: '#34443A', textAlign: 'center' },
-  postBanner: { backgroundColor: GREEN, padding: 17, borderRadius: 16, marginTop: 7, marginBottom: 12 },
-  bannerTitle: { color: WHITE, fontSize: 18, fontWeight: '900' },
-  bannerSub: { color: WHITE, marginTop: 6, fontSize: 12 },
-  bannerAction: { color: GOLD, fontWeight: '900', marginTop: 10 },
-  input: { backgroundColor: WHITE, borderWidth: 1, borderColor: '#DCE5DE', borderRadius: 12, padding: 14, marginVertical: 7, fontSize: 15, color: '#18251B' },
-  primary: { backgroundColor: GREEN, padding: 15, borderRadius: 12, alignItems: 'center', marginTop: 8, marginBottom: 10 },
-  primaryText: { color: WHITE, fontWeight: '900' },
-  small: { fontSize: 11, color: '#7A857D', lineHeight: 17, marginTop: 12 },
-  job: { backgroundColor: WHITE, padding: 15, borderRadius: 14, marginBottom: 10, borderWidth: 1, borderColor: '#E5EBE6' },
-  jobTitle: { fontSize: 16, fontWeight: '900', color: DARK },
-  company: { fontWeight: '700', marginTop: 4, marginBottom: 5, color: '#35443A' },
-  pay: { fontWeight: '900', color: GREEN, marginTop: 7 },
-  apply: { color: GREEN, fontWeight: '800', marginTop: 8 },
-  nav: { flexDirection: 'row', justifyContent: 'space-around', backgroundColor: WHITE, paddingVertical: 9, borderTopWidth: 1, borderColor: '#E4EAE5' },
-  navItem: { alignItems: 'center', minWidth: 52 },
-  navText: { fontSize: 11, color: '#68756C', fontWeight: '700', marginTop: 3 },
-  navActive: { color: GREEN, fontWeight: '900' },
-  walletCard: { backgroundColor: DARK, borderRadius: 18, padding: 22, marginVertical: 15 },
-  walletLabel: { color: WHITE, fontSize: 14 },
-  walletAmount: { color: GOLD, fontSize: 32, fontWeight: '900', marginVertical: 12 },
-  walletNote: { color: '#E6F1E8', fontSize: 11 },
-  chatBox: { minHeight: 130, backgroundColor: WHITE, borderRadius: 12, padding: 10, marginBottom: 10 },
-  bubble: { alignSelf: 'flex-end', backgroundColor: '#E3F4E8', padding: 10, borderRadius: 12, marginVertical: 4, maxWidth: '85%' },
-  card: { backgroundColor: WHITE, padding: 16, borderRadius: 14, marginVertical: 12 },
-  tileTitle: { fontWeight: '900', fontSize: 17, color: GREEN, marginBottom: 5 },
-  outline: { borderWidth: 1, borderColor: GREEN, padding: 14, borderRadius: 12, alignItems: 'center', marginTop: 10 },
-  outlineText: { color: GREEN, fontWeight: '900' }
-});
