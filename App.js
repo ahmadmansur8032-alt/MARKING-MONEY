@@ -73,7 +73,10 @@ export default function App() {
         setPage('home');
       }
     } catch (error) {
-      Alert.alert('Fingerprint error', 'Please use your username and password.');
+      Alert.alert(
+        'Fingerprint error',
+        String(error?.message || error || 'Unknown fingerprint error')
+      );
     }
   };
 
